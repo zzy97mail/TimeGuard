@@ -192,6 +192,23 @@ adb shell dpm set-device-owner com.timeguard.app/.AdminReceiver
 - 最近任务里不显示“时间卫士”是故意的；请从桌面图标打开，点击通知会立即锁定而不是打开应用。
 - 旧版 `TimeGuard-1.0/1.1/1.2/1.3/1.4/1.5.apk` 可以删除，真正需要安装的是 `TimeGuard-1.6.apk`。
 
+## GitHub 自动构建
+
+仓库包含 `.github/workflows/android.yml`：
+
+- 推送到 `main`、提 PR 或手动运行：自动安装 JDK 17、Android 37 平台和 build-tools 37.0.0，并编译项目。
+- 已配置签名密钥时，会产出已签名 APK，上传为 Actions 的 `TimeGuard-apk` Artifact；未配置时只做编译检查，不生成可安装包。
+- 推送任意 tag（例如 `v1.6`）时，会构建已签名 APK 并创建对应的 GitHub Release；tag 构建如果缺少签名密钥会明确失败。
+- PR 只看编译，不会用签名密钥。
+
+要启用已签名自动构建，在 GitHub 仓库的 **Settings → Secrets and variables → Actions** 添加：
+
+- `KEYSTORE_BASE64`：本机 `keystore.jks` 的 base64（一行）。可在手机上执行 `base64 -w0 keystore.jks` 获取，不要把结果提交到仓库。
+- `KEYSTORE_PASSWORD`：keystore 密码。
+- `KEY_PASSWORD`：key 密码；如果与 keystore 密码相同可以不填，工作流会复用 `KEYSTORE_PASSWORD`。
+
+工作流用仓库 Secrets 临时还原 `keystore.jks` 和 `signing.properties`，构建结束后随 runner 销毁；仓库源码里不包含密钥和密码。
+
 ## 版本与校验
 
 - 版本：1.6（versionCode 7，包名 `com.timeguard.app`）

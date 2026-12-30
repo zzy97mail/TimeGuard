@@ -9,21 +9,33 @@ if [ -f "$ROOT/signing.properties" ]; then
   # shellcheck disable=SC1091
   . "$ROOT/signing.properties"
 fi
-if [ -z "${KEYSTORE_PASSWORD:-}" ]; then
+if [ "${SKIP_SIGN:-0}" != "1" ] && [ -z "${KEYSTORE_PASSWORD:-}" ]; then
   echo "Missing KEYSTORE_PASSWORD. Create signing.properties (see signing.properties.example) or export it." >&2
   exit 1
 fi
-KEY_PASSWORD="${KEY_PASSWORD:-$KEYSTORE_PASSWORD}"
+KEY_PASSWORD="${KEY_PASSWORD:-${KEYSTORE_PASSWORD:-}}"
 
-SDK="${ANDROID_SDK_ROOT:-/opt/android-sdk}"
+SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/opt/android-sdk}}"
 BT="$SDK/build-tools/37.0.0"
 PLATFORM_JAR="$SDK/platforms/android-37.0/android.jar"
 APK_NAME="TimeGuard-1.6.apk"
 
-# The SDK binaries are x86_64 while the phone is aarch64, so run aapt2 and
-# zipalign through the bundled user-mode qemu. d8/apksigner are Java programs.
-export QEMU_LD_PREFIX="/opt/android-x86_64"
-x86() { qemu-x86_64-static "$@"; }
+# The SDK binaries are x86_64. Run them directly on x86_64 (GitHub Actions);
+# on the aarch64 phone run aapt2/zipalign through the bundled qemu. d8 and
+# apksigner are Java programs and do not need the wrapper.
+case "$(uname -m)" in
+  x86_64)
+    x86() { "$@"; }
+    ;;
+  aarch64|arm64)
+    export QEMU_LD_PREFIX="/opt/android-x86_64"
+    x86() { qemu-x86_64-static "$@"; }
+    ;;
+  *)
+    echo "Unsupported host architecture for the Android SDK binaries: $(uname -m)" >&2
+    exit 1
+    ;;
+esac
 
 cd "$ROOT"
 rm -rf build
@@ -56,6 +68,19 @@ cp build/unsigned.apk build/unsigned-with-dex.apk
 
 echo "== align =="
 x86 "$BT/zipalign" -f 4 build/unsigned-with-dex.apk build/aligned.apk
+
+if [ "${SKIP_SIGN:-0}" = "1" ]; then
+  echo "== unsigned build (SKIP_SIGN=1) =="
+  cp -f build/aligned.apk "build/$APK_NAME"
+  x86 "$BT/aapt2" dump badging "build/$APK_NAME" | head -20
+  echo "APK (unsigned): build/$APK_NAME"
+  exit 0
+fi
+
+if [ -z "${KEYSTORE_PASSWORD:-}" ]; then
+  echo "Missing KEYSTORE_PASSWORD. Create signing.properties (see signing.properties.example) or export it." >&2
+  exit 1
+fi
 
 if [ ! -f keystore.jks ]; then
   echo "== create signing key =="

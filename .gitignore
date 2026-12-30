@@ -1,5 +1,6 @@
 # Local build output and APKs
 build/
+out/
 *.apk
 
 # Signing material must never be committed
@@ -14,3 +15,5 @@ signing.properties
 *.iml
 local.properties
 .DS_Store
+
+*.b64
