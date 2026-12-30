@@ -1,0 +1,16 @@
+# Local build output and APKs
+build/
+*.apk
+
+# Signing material must never be committed
+keystore.jks
+*.jks
+*.keystore
+signing.properties
+
+# Local tooling
+.gradle/
+.idea/
+*.iml
+local.properties
+.DS_Store

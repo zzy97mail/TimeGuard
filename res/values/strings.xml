@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">时间卫士</string>
+    <string name="device_admin_label">时间卫士设备管理</string>
+    <string name="device_admin_desc">用于启用强力锁定模式（设备所有者）并保护管控设置。</string>
+    <string name="accessibility_description">在到达设定时间后立即锁定手机，并防止通过返回键、主页键、最近任务或设置页面绕过管控。</string>
+</resources>

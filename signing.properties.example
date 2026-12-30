@@ -1,0 +1,4 @@
+# Copy this file to signing.properties (gitignored), then fill in the real
+# passwords. Never commit signing.properties or keystore.jks.
+KEYSTORE_PASSWORD=change-me
+KEY_PASSWORD=change-me

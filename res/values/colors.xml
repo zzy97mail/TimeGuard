@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#F4F7F5</color>
+    <color name="text">#12211D</color>
+    <color name="text_soft">#3E514B</color>
+    <color name="muted">#7C8F89</color>
+    <color name="primary">#2E7D6B</color>
+    <color name="primary_dark">#1F5E50</color>
+    <color name="danger">#B3261E</color>
+    <color name="lock_bg">#0B1218</color>
+    <color name="lock_gold">#F2C14E</color>
+</resources>
