@@ -196,7 +196,7 @@ adb shell dpm set-device-owner com.timeguard.app/.AdminReceiver
 
 仓库包含 `.github/workflows/android.yml`：
 
-- 推送到 `main`、提 PR 或手动运行：自动安装 JDK 17、Android 37 平台和 build-tools 37.0.0，并编译项目。
+- 推送到 `main`、提 PR 或手动运行：准备 JDK 17、Android 37 平台和 build-tools 37.0.0（使用 runner 预装 SDK，缺失时补装），并编译项目。
 - 已配置签名密钥时，会产出已签名 APK，上传为 Actions 的 `TimeGuard-apk` Artifact；未配置时只做编译检查，不生成可安装包。
 - 推送任意 tag（例如 `v1.6`）时，会构建已签名 APK 并创建对应的 GitHub Release；tag 构建如果缺少签名密钥会明确失败。
 - PR 只看编译，不会用签名密钥。

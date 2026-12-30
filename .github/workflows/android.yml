@@ -24,26 +24,22 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android 37 platform and build tools
+      - name: Ensure Android 37 SDK
         run: |
-          yes | sdkmanager --licenses >/dev/null 2>&1 || true
-          sdkmanager --install "platforms;android-37.0" "build-tools;37.0.0"
-
-      - name: Verify Android SDK
-        run: |
-          sdk="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
-          test -n "$sdk"
+          sdk="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          if [ ! -f "$sdk/platforms/android-37.0/android.jar" ] || [ ! -x "$sdk/build-tools/37.0.0/aapt2" ]; then
+            sdkmanager="$(command -v sdkmanager || echo "$sdk/cmdline-tools/latest/bin/sdkmanager")"
+            yes | "$sdkmanager" --licenses >/dev/null 2>&1 || true
+            "$sdkmanager" --install "platforms;android-37.0" "build-tools;37.0.0"
+          fi
           test -f "$sdk/platforms/android-37.0/android.jar"
           test -x "$sdk/build-tools/37.0.0/aapt2"
           echo "ANDROID_SDK_ROOT=$sdk" >> "$GITHUB_ENV"
@@ -117,7 +113,7 @@ jobs:
 
       - name: Upload APK artifact
         if: steps.signing.outputs.available == 'true' && github.event_name != 'pull_request'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: TimeGuard-apk
           path: |
