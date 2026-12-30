@@ -1,6 +1,7 @@
 # 时间卫士 1.6
 
 安装包：`TimeGuard-1.6.apk`  
+仓库内已签名安装包：[dist/TimeGuard-1.6.apk](dist/TimeGuard-1.6.apk)  
 适用：Android 8.0 及以上，不需要 root。
 
 ## 1.6 更新了什么
@@ -198,6 +199,7 @@ adb shell dpm set-device-owner com.timeguard.app/.AdminReceiver
 
 - 推送到 `main`、提 PR 或手动运行：准备 JDK 17、Android 37 平台和 build-tools 37.0.0（使用 runner 预装 SDK，缺失时补装），并编译项目。
 - 已配置签名密钥时，会产出已签名 APK，上传为 Actions 的 `TimeGuard-apk` Artifact；未配置时只做编译检查，不生成可安装包。
+- 目前仓库还附带了 `dist/TimeGuard-1.6.apk`：用项目原签名密钥签好、可直接覆盖升级的 1.6 安装包；Actions 的签名构建仍需先配置上面的 Secrets。
 - 推送任意 tag（例如 `v1.6`）时，会构建已签名 APK 并创建对应的 GitHub Release；tag 构建如果缺少签名密钥会明确失败。
 - PR 只看编译，不会用签名密钥。
 
